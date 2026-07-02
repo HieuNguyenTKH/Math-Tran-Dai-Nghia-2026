@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bài Toán Biển Số Nhà</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg1: #030613;
+      --bg2: #0b1430;
+      --panel: rgba(12, 18, 42, 0.88);
+      --panel2: rgba(17, 29, 66, 0.82);
+      --line: rgba(111, 152, 255, 0.26);
+      --text: #edf4ff;
+      --muted: #afc1e5;
+      --cyan: #39e7ff;
+      --blue: #5b8cff;
+      --violet: #9b5cff;
+      --orange: #ff934d;
+      --green: #47f0aa;
+      --red: #ff6684;
+      --shadow: 0 22px 54px rgba(0, 0, 0, 0.46);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: Roboto, Arial, Helvetica, sans-serif !important;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+    }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(57, 231, 255, 0.18), transparent 26%),
+        radial-gradient(circle at 88% 13%, rgba(155, 92, 255, 0.18), transparent 26%),
+        radial-gradient(circle at 50% 95%, rgba(255, 147, 77, 0.13), transparent 30%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 14px;
+      overflow: auto;
+    }
+
+    .game {
+      position: relative;
+      width: min(1180px, calc(100vw - 28px));
+      min-width: 320px;
+      height: auto;
+      min-height: auto;
+      background: linear-gradient(180deg, rgba(7, 12, 31, 0.96), rgba(9, 17, 40, 0.98));
+      border: 1px solid rgba(114, 161, 255, 0.28);
+      border-radius: 26px;
+      box-shadow: var(--shadow), 0 0 46px rgba(57, 231, 255, 0.11);
+      overflow: visible;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    .game::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 26px;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, transparent 0%, rgba(57, 231, 255, 0.035) 50%, transparent 100%),
+        repeating-linear-gradient(180deg, rgba(255,255,255,0.023) 0 1px, transparent 1px 30px);
+      opacity: 0.8;
+    }
+
+    header {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(90deg, rgba(57,231,255,0.08), rgba(91,140,255,0.08), rgba(155,92,255,0.08));
+      border-radius: 26px 26px 0 0;
+    }
+
+    .brand-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(57, 231, 255, 0.32);
+      background: rgba(57, 231, 255, 0.08);
+      color: #c5fbff;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      box-shadow: 0 0 22px rgba(57, 231, 255, 0.16);
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(32px, 4.3vw, 54px);
+      line-height: 1;
+      font-weight: 900 !important;
+      letter-spacing: 0.015em;
+      text-shadow: 0 0 28px rgba(57, 231, 255, 0.28), 0 0 18px rgba(255,147,77,0.14);
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(14px, 1.6vw, 17px);
+      line-height: 1.4;
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(98px, 118px));
+      gap: 10px;
+    }
+
+    .pill {
+      padding: 10px 10px 9px;
+      border-radius: 17px;
+      border: 1px solid rgba(127, 156, 255, 0.26);
+      background: linear-gradient(180deg, rgba(24, 35, 75, 0.94), rgba(14, 22, 50, 0.96));
+      text-align: center;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.025), 0 0 20px rgba(91, 140, 255, 0.12);
+    }
+
+    .pill span {
+      display: block;
+      color: #9fd5ff;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .pill b {
+      display: inline-block;
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .countdown b { color: #ffd8be; }
+    .countdown.tick-beat b { animation: clockJump 0.32s ease; }
+
+    main {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(390px, 0.95fr) minmax(420px, 1.35fr);
+      gap: 16px;
+      padding: 16px;
+      align-items: stretch;
+    }
+
+    .panel {
+      background: linear-gradient(180deg, var(--panel), var(--panel2));
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.04), 0 14px 30px rgba(0,0,0,0.26);
+    }
+
+    .problem-panel {
+      display: grid;
+      grid-template-rows: auto auto auto;
+      gap: 14px;
+      padding: 18px;
+    }
+
+    .panel-tag {
+      display: inline-flex;
+      width: fit-content;
+      align-items: center;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 147, 77, 0.30);
+      background: rgba(255, 147, 77, 0.10);
+      color: #ffe0ca;
+      font-size: 17px;
+      letter-spacing: 0.02em;
+    }
+
+    .problem-card {
+      border-radius: 20px;
+      padding: 18px 18px;
+      background: rgba(8, 16, 40, 0.78);
+      border: 1px solid rgba(130, 151, 237, 0.24);
+      line-height: 1.55;
+      color: #eff6ff;
+      font-size: clamp(18px, 1.65vw, 21px);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.025), 0 0 26px rgba(57,231,255,0.055);
+    }
+
+    .problem-card p {
+      margin: 0 0 13px;
+    }
+
+    .problem-card p:last-child { margin-bottom: 0; }
+    .accent { color: #8ff1ff; }
+    .accent-orange { color: #ffd1b0; }
+
+    .street-wrap {
+      display: grid;
+      gap: 12px;
+    }
+
+    .street {
+      position: relative;
+      min-height: 210px;
+      border-radius: 20px;
+      padding: 22px 13px 52px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(57,231,255,0.22), transparent 43%),
+        linear-gradient(180deg, #14275a 0 48%, #113d54 48% 68%, #1c263a 68% 100%);
+      border: 1px solid rgba(115, 149, 255, 0.26);
+      overflow: hidden;
+    }
+
+    .houses {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(56px, 1fr));
+      gap: 9px;
+      align-items: end;
+    }
+
+    .house {
+      position: relative;
+      min-height: 82px;
+      border: 0;
+      border-radius: 13px 13px 10px 10px;
+      background: linear-gradient(180deg, #fffdf7, #ffe8ab);
+      box-shadow: inset 0 -8px 0 rgba(255,147,77,0.22), 0 0 0 1px rgba(255,255,255,0.16), 0 7px 0 #b95622;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+      color: #0f172a;
+    }
+
+    .house::before {
+      content: "";
+      position: absolute;
+      top: -22px;
+      left: 8px;
+      right: 8px;
+      height: 40px;
+      background: linear-gradient(180deg, #ff7892, #ff4f74);
+      clip-path: polygon(50% 0, 100% 58%, 100% 100%, 0 100%, 0 58%);
+      box-shadow: 0 0 22px rgba(255, 102, 132, 0.20);
+    }
+
+    .house span {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 31px;
+      margin-top: 31px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 2px solid #111827;
+      font-size: 18px;
+    }
+
+    .house:hover {
+      transform: translateY(-3px);
+      filter: brightness(1.04);
+    }
+
+    .house.selected {
+      background: linear-gradient(180deg, #ddfff2, #8af8c3);
+      box-shadow: inset 0 -8px 0 rgba(71, 240, 170, 0.26), 0 0 0 1px rgba(255,255,255,0.18), 0 7px 0 #159d66, 0 0 20px rgba(71,240,170,0.20);
+    }
+
+    .road-label {
+      position: absolute;
+      left: 15px;
+      right: 15px;
+      bottom: 12px;
+      color: #dcf7ff;
+      font-size: 14px;
+      line-height: 1.3;
+      letter-spacing: 0.01em;
+    }
+
+    .note {
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(57,231,255,0.20);
+      background: rgba(57,231,255,0.065);
+      color: #d2f5ff;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .mission-panel {
+      display: grid;
+      grid-template-rows: auto auto auto minmax(0, auto) auto;
+      gap: 14px;
+      padding: 18px;
+    }
+
+    .mission-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .mission-tag,
+    .thunder,
+    .signal {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 13px;
+      border-radius: 999px;
+      font-size: 14px;
+      letter-spacing: 0.03em;
+    }
+
+    .mission-tag {
+      background: rgba(91, 140, 255, 0.12);
+      border: 1px solid rgba(91, 140, 255, 0.30);
+      color: #d5e3ff;
+    }
+
+    .thunder {
+      background: rgba(255, 147, 77, 0.11);
+      border: 1px solid rgba(255, 147, 77, 0.28);
+      color: #ffd8be;
+    }
+
+    .question-box {
+      border-radius: 20px;
+      padding: 20px;
+      min-height: 118px;
+      display: flex;
+      align-items: center;
+      background: linear-gradient(135deg, rgba(16, 28, 61, 0.98), rgba(16, 48, 82, 0.94));
+      border: 1px solid rgba(102, 160, 255, 0.28);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.025), 0 0 28px rgba(91, 140, 255, 0.11);
+    }
+
+    .question {
+      margin: 0;
+      font-size: clamp(25px, 2.7vw, 36px);
+      line-height: 1.22;
+      letter-spacing: 0.005em;
+    }
+
+    .prompt-bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .prompt {
+      padding: 13px 15px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.045);
+      border: 1px solid rgba(127, 156, 255, 0.19);
+      color: #deebff;
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .signal {
+      min-width: 132px;
+      background: rgba(71,240,170,0.105);
+      border: 1px solid rgba(71,240,170,0.23);
+      color: #c7ffe6;
+      text-align: center;
+    }
+
+    .answers {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      align-content: start;
+    }
+
+    .answer {
+      border: 1px solid rgba(127, 156, 255, 0.26);
+      border-radius: 18px;
+      padding: 17px 17px;
+      background: linear-gradient(180deg, rgba(18, 31, 68, 0.96), rgba(12, 21, 46, 0.98));
+      color: var(--text);
+      text-align: left;
+      font-size: clamp(17px, 1.6vw, 20px);
+      line-height: 1.35;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.025);
+    }
+
+    .answer:hover {
+      transform: translateY(-2px);
+      border-color: rgba(57,231,255,0.42);
+      box-shadow: 0 0 22px rgba(57,231,255,0.12);
+    }
+
+    .answer.correct {
+      background: linear-gradient(180deg, rgba(13, 83, 56, 0.97), rgba(9, 52, 38, 0.99));
+      border-color: rgba(71,240,170,0.74);
+      color: #d8ffeb;
+      box-shadow: 0 0 22px rgba(71,240,170,0.20);
+    }
+
+    .answer.wrong {
+      background: linear-gradient(180deg, rgba(112, 25, 49, 0.97), rgba(69, 13, 29, 0.99));
+      border-color: rgba(255,102,132,0.74);
+      color: #ffdde4;
+      animation: shake 0.28s ease;
+      box-shadow: 0 0 22px rgba(255,102,132,0.20);
+    }
+
+    .meter-wrap {
+      display: grid;
+      gap: 8px;
+      align-self: end;
+    }
+
+    .meter-head {
+      display: flex;
+      justify-content: space-between;
+      color: #b6c6e7;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .meter {
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+      border: 1px solid rgba(127, 156, 255, 0.17);
+    }
+
+    .meter-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--cyan), var(--blue), var(--violet), var(--orange));
+      box-shadow: 0 0 20px rgba(57,231,255,0.24);
+      transition: width 0.3s ease;
+    }
+
+    .control,
+    .sound-toggle {
+      border: 0;
+      border-radius: 17px;
+      padding: 15px 18px;
+      font-size: 17px;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    }
+
+    .control:hover,
+    .sound-toggle:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+    }
+
+    .control.primary {
+      background: linear-gradient(90deg, var(--cyan), var(--blue));
+      color: #04101f;
+      box-shadow: 0 0 22px rgba(57,231,255,0.27);
+    }
+
+    .sound-toggle {
+      border: 1px solid rgba(127,156,255,0.24);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+    }
+
+    footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 14px 18px;
+      border-top: 1px solid var(--line);
+      background: rgba(8, 13, 30, 0.78);
+      color: #cde0ff;
+      font-size: 15px;
+      line-height: 1.35;
+      text-align: center;
+      white-space: nowrap;
+      overflow-x: auto;
+      border-radius: 0 0 26px 26px;
+    }
+
+    .intro-screen,
+    .result-screen {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 18px;
+      z-index: 30;
+      overflow: auto;
+      backdrop-filter: blur(8px);
+      background:
+        radial-gradient(circle at 50% 30%, rgba(57, 231, 255, 0.20), transparent 28%),
+        radial-gradient(circle at 52% 72%, rgba(255, 147, 77, 0.13), transparent 30%),
+        rgba(4, 8, 20, 0.78);
+    }
+
+    .intro-screen.show,
+    .result-screen.show { display: flex; }
+
+    .intro-card,
+    .result-card {
+      position: relative;
+      width: min(680px, calc(100vw - 36px));
+      max-height: none;
+      padding: clamp(24px, 4vw, 38px);
+      overflow: hidden;
+      border-radius: 32px;
+      border: 1px solid rgba(127, 156, 255, 0.34);
+      background: linear-gradient(180deg, rgba(12, 18, 42, 0.985), rgba(8, 13, 30, 0.99));
+      box-shadow: 0 32px 74px rgba(0,0,0,0.52), 0 0 52px rgba(57,231,255,0.18);
+      text-align: center;
+      color: var(--text);
+      margin: auto 0;
+    }
+
+    .intro-card::before,
+    .result-card::before {
+      content: "";
+      position: absolute;
+      width: 390px;
+      height: 390px;
+      left: 50%;
+      top: -210px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      border: 1px solid rgba(57, 231, 255, 0.22);
+      box-shadow: 0 0 62px rgba(57,231,255,0.18), inset 0 0 44px rgba(91,140,255,0.09);
+      animation: rotateAura 8s linear infinite;
+    }
+
+    .intro-kicker,
+    .result-kicker {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 15px;
+      padding: 9px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(57, 231, 255, 0.32);
+      background: rgba(57,231,255,0.08);
+      color: #c6faff;
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .intro-card h2,
+    .result-card h2 {
+      position: relative;
+      margin: 0;
+      font-size: clamp(40px, 8vw, 62px);
+      line-height: 0.98;
+      letter-spacing: 0.02em;
+      text-shadow: 0 0 30px rgba(57,231,255,0.31);
+    }
+
+    .intro-card p,
+    .result-card p {
+      position: relative;
+      margin: 16px auto 0;
+      max-width: 560px;
+      color: #d2def7;
+      font-size: 18px;
+      line-height: 1.5;
+    }
+
+    .intro-stats {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 24px 0;
+    }
+
+    .intro-stat,
+    .result-badge {
+      padding: 12px 10px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.055);
+      border: 1px solid rgba(127,156,255,0.20);
+      color: #e8f3ff;
+    }
+
+    .intro-stat span {
+      display: block;
+      margin-top: 4px;
+      color: #a9eaff;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .intro-actions {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .result-screen.won {
+      background:
+        radial-gradient(circle at 50% 40%, rgba(57,231,255,0.22), transparent 28%),
+        radial-gradient(circle at 50% 68%, rgba(255,147,77,0.15), transparent 30%),
+        rgba(4, 8, 20, 0.80);
+    }
+
+    .result-screen.lost {
+      background:
+        radial-gradient(circle at 50% 40%, rgba(255,102,132,0.18), transparent 30%),
+        rgba(4, 8, 20, 0.80);
+    }
+
+    .big-score {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      margin: 16px 0;
+      background: linear-gradient(135deg, var(--orange), var(--cyan));
+      color: #06111f;
+      font-size: 45px;
+      box-shadow: 0 0 34px rgba(57,231,255,0.32);
+    }
+
+    .result-screen.won .big-score { animation: victoryPulse 1.1s ease-in-out infinite; }
+
+    .result-badges {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 12px 0 8px;
+    }
+
+    .result-badge {
+      padding: 9px 13px;
+      border-radius: 999px;
+      color: #dbeaff;
+      font-size: 14px;
+    }
+
+    #playAgainBtn {
+      position: relative;
+      margin-top: 16px;
+      min-width: 170px;
+    }
+
+    .game.combo-glow {
+      box-shadow:
+        0 22px 54px rgba(0, 0, 0, 0.46),
+        0 0 42px rgba(57, 231, 255, 0.46),
+        0 0 86px rgba(255, 147, 77, 0.24);
+      animation: comboShock 0.48s ease;
+    }
+
+    .game.combo-glow .pill {
+      border-color: rgba(57, 231, 255, 0.62);
+      box-shadow: 0 0 26px rgba(57, 231, 255, 0.24), inset 0 0 0 1px rgba(255,255,255,0.06);
+    }
+
+    .score-pop {
+      position: fixed;
+      z-index: 60;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      padding: 9px 15px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(57,231,255,0.98), rgba(255,147,77,0.98));
+      color: #06111f;
+      font-size: 27px;
+      letter-spacing: 0.02em;
+      box-shadow: 0 0 32px rgba(57,231,255,0.42);
+      animation: scorePop 0.94s cubic-bezier(.18, .9, .18, 1) forwards;
+    }
+
+    .score-pop.bad {
+      background: linear-gradient(90deg, rgba(255,102,132,0.98), rgba(255,147,77,0.98));
+      color: #fff4f6;
+      box-shadow: 0 0 28px rgba(255,102,132,0.38);
+    }
+
+    .burst-piece {
+      position: fixed;
+      z-index: 58;
+      left: var(--x);
+      top: var(--y);
+      width: var(--s);
+      height: var(--s);
+      border-radius: 3px;
+      pointer-events: none;
+      background: var(--c);
+      box-shadow: 0 0 13px var(--c);
+      animation: burstFly 0.9s ease-out forwards;
+    }
+
+    .combo-ribbon {
+      position: fixed;
+      z-index: 59;
+      left: 50%;
+      top: 104px;
+      transform: translateX(-50%);
+      pointer-events: none;
+      padding: 11px 19px;
+      border-radius: 999px;
+      background: rgba(8, 13, 30, 0.86);
+      border: 1px solid rgba(57, 231, 255, 0.44);
+      color: #e3fcff;
+      font-size: 18px;
+      letter-spacing: 0.055em;
+      text-transform: uppercase;
+      box-shadow: 0 0 34px rgba(57,231,255,0.28);
+      animation: ribbonPop 0.96s ease forwards;
+    }
+
+    body :not(h1) {
+      font-weight: 400 !important;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      35% { transform: translateX(-7px); }
+      70% { transform: translateX(7px); }
+    }
+
+    @keyframes clockJump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-4px) scale(1.16); color: #fff4df; }
+      70% { transform: translateY(2px) scale(0.98); }
+    }
+
+    @keyframes comboShock {
+      0% { transform: scale(1); }
+      36% { transform: scale(1.012); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes scorePop {
+      0% { opacity: 0; transform: translate(-50%, -30%) scale(0.55); }
+      15% { opacity: 1; transform: translate(-50%, -80%) scale(1.16); }
+      100% { opacity: 0; transform: translate(-50%, -185%) scale(0.88); }
+    }
+
+    @keyframes burstFly {
+      0% { opacity: 1; transform: translate(-50%, -50%) rotate(0deg) scale(1); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--r)) scale(0.55); }
+    }
+
+    @keyframes ribbonPop {
+      0% { opacity: 0; transform: translate(-50%, -20px) scale(0.82); }
+      20% { opacity: 1; transform: translate(-50%, 0) scale(1.04); }
+      100% { opacity: 0; transform: translate(-50%, -44px) scale(0.94); }
+    }
+
+    @keyframes rotateAura {
+      from { transform: translateX(-50%) rotate(0deg); }
+      to { transform: translateX(-50%) rotate(360deg); }
+    }
+
+    @keyframes victoryPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 34px rgba(57,231,255,0.32); }
+      50% { transform: scale(1.06); box-shadow: 0 0 50px rgba(57,231,255,0.46); }
+    }
+
+    @media (max-width: 940px) {
+      body { padding: 10px; }
+      .game { width: min(100%, calc(100vw - 20px)); }
+      header { grid-template-columns: 1fr; }
+      .hud { grid-template-columns: repeat(3, 1fr); }
+      main { grid-template-columns: 1fr; }
+      .problem-card { font-size: 19px; }
+    }
+
+    @media (max-width: 600px) {
+      header, main { padding: 12px; }
+      .problem-panel, .mission-panel { padding: 14px; }
+      .hud { grid-template-columns: 1fr; }
+      .houses { grid-template-columns: repeat(3, minmax(58px, 1fr)); row-gap: 24px; }
+      .answers, .prompt-bar { grid-template-columns: 1fr; }
+      .street { min-height: 300px; }
+      .intro-stats { grid-template-columns: 1fr; }
+      footer { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="game" id="game">
+    <header>
+      <div>
+        <div class="brand-kicker">Math Mission • Futuristic Quiz</div>
+        <h1>Bài Toán Biển Số Nhà</h1>
+        <p class="subtitle">Đọc đề bên trái, trả lời từng câu hỏi bên phải và hoàn thành nhiệm vụ trước khi hết giờ.</p>
+      </div>
+      <div class="hud">
+        <div class="pill"><span>Điểm</span><b id="score">0</b></div>
+        <div class="pill"><span>Combo</span><b id="combo">x1</b></div>
+        <div class="pill countdown" id="clockPill"><span>Thời gian</span><b id="time">96</b>s</div>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel problem-panel">
+        <div class="panel-tag">Đề bài</div>
+        <div class="problem-card">
+          <p><span class="accent">Một dãy nhà A</span> được đánh số lẻ liên tiếp: 1, 3, 5, 7, ...</p>
+          <p>Người ta cần làm biển số nhà. Mỗi chữ số trên biển số nhà có giá <span class="accent-orange">45.000 đồng</span>.</p>
+          <p><span class="accent">a)</span> Từ số nhà 1 đến số nhà 19, cần bao nhiêu tiền để làm biển số nhà?</p>
+          <p><span class="accent">b)</span> Nếu phải trả tổng cộng <span class="accent-orange">3.375.000 đồng</span>, hỏi làm được biển số cho bao nhiêu ngôi nhà trong dãy nhà đó?</p>
+        </div>
+        <div class="street-wrap">
+          <div class="street" aria-label="Dãy nhà số lẻ">
+            <div class="houses" id="houses"></div>
+            <div class="road-label">Dãy nhà A: 1, 3, 5, 7, 9, 11, 13, 15, 17, 19</div>
+          </div>
+          <div class="note" id="coach">Nhấn Bắt đầu để vào câu hỏi đầu tiên. Bạn cũng có thể chạm vào từng ngôi nhà để xem nhanh số chữ số và chi phí.</div>
+        </div>
+      </section>
+
+      <section class="panel mission-panel">
+        <div class="mission-head">
+          <div class="mission-tag" id="missionTag">Câu hỏi 0 / 12</div>
+          <div class="thunder" id="signal">Sẵn sàng</div>
+        </div>
+
+        <div class="question-box">
+          <h2 class="question" id="question">Nhấn “Bắt đầu” ở màn mở đầu để nhận câu hỏi đầu tiên.</h2>
+        </div>
+
+        <div class="prompt-bar">
+          <div class="prompt" id="promptText">Mỗi màn chỉ có một câu hỏi. Chọn đáp án đúng thật nhanh để tăng combo và ghi điểm.</div>
+          <div class="signal" id="focusBox">Mục tiêu: 12/12</div>
+        </div>
+
+        <div class="answers" id="answers"></div>
+
+        <div class="meter-wrap">
+          <div class="meter-head"><span>Tiến độ nhiệm vụ</span><span id="progressText">0%</span></div>
+          <div class="meter"><div class="meter-fill" id="progress"></div></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>AI by TKH + Partners - 0902 68 96 68</footer>
+  </div>
+
+  <div class="intro-screen show" id="introScreen">
+    <div class="intro-card">
+      <div class="intro-kicker">Mission Briefing</div>
+      <h2>Sẵn Sàng<br>Vào Trận?</h2>
+      <p>Đọc đề, đếm chữ số, né bẫy đáp án và hoàn thành toàn bộ câu hỏi trước khi đồng hồ về 0.</p>
+      <div class="intro-stats">
+        <div class="intro-stat">96s<span>Thời gian</span></div>
+        <div class="intro-stat">12<span>Câu hỏi</span></div>
+        <div class="intro-stat">x5<span>Combo tối đa</span></div>
+      </div>
+      <div class="intro-actions">
+        <button class="control primary" id="introStartBtn">Bắt đầu</button>
+        <button class="sound-toggle" id="soundToggle">Âm thanh: BẬT</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="result-screen" id="resultScreen">
+    <div class="result-card">
+      <div class="result-kicker" id="resultKicker">Mission Result</div>
+      <h2 id="resultTitle">Hoàn thành!</h2>
+      <div class="big-score" id="finalScore">0</div>
+      <div class="result-badges">
+        <span class="result-badge">Đếm chữ số</span>
+        <span class="result-badge">Tính tiền</span>
+        <span class="result-badge">Chốt đáp án</span>
+      </div>
+      <p id="resultMessage"></p>
+      <p>Ghi nhớ: nhóm 1 chữ số tính riêng, nhóm 2 chữ số tính riêng, sau đó cộng lại.</p>
+      <button class="control primary" id="playAgainBtn">Chơi lại</button>
+    </div>
+  </div>
+
+  <script>
+    const COST = 45000;
+    const START_TIME = 96;
+    const VOLUME_BOOST = 2.25;
+    const houses = [1, 3, 5, 7, 9, 11, 13, 15, 17, 19];
+
+    const questions = [
+      {
+        title: "Trong các đáp án sau, dãy số lẻ từ 1 đến 19 là dãy nào?",
+        answers: [
+          "1, 3, 5, 7, 9, 11, 13, 15, 17, 19",
+          "1, 2, 3, 4, 5, 6, 7, 8, 9, 10",
+          "3, 5, 7, 9, 11, 13, 15, 17, 19",
+          "1, 3, 5, 7, 9, 11, 13, 15, 17"
+        ],
+        correct: 0,
+        highlight: "all",
+        signal: "Quét dãy số",
+        coach: "Tuyệt vời! Đây là đầy đủ các số nhà lẻ từ 1 đến 19."
+      },
+      {
+        title: "Những số nhà nào dưới đây là nhóm số có 1 chữ số?",
+        answers: ["1, 3, 5, 7", "1, 3, 5, 7, 9", "9, 11, 13, 15", "11, 13, 15, 17, 19"],
+        correct: 1,
+        highlight: "one",
+        signal: "Nhóm 1 chữ số",
+        coach: "Đúng rồi! Có 5 số nhà một chữ số: 1, 3, 5, 7, 9."
+      },
+      {
+        title: "Nhóm số nhà 1 chữ số dùng tất cả bao nhiêu chữ số?",
+        answers: ["1 × 5 = 5 chữ số", "2 × 5 = 10 chữ số", "5 × 5 = 25 chữ số", "45.000 × 5 = 225.000 đồng"],
+        correct: 0,
+        highlight: "one",
+        signal: "Đếm chữ số",
+        coach: "Chính xác! 5 nhà, mỗi nhà 1 chữ số nên có 5 chữ số."
+      },
+      {
+        title: "Tiền làm biển số cho nhóm nhà từ 1 đến 9 là bao nhiêu?",
+        answers: ["45.000 × 5 = 225.000 đồng", "45.000 × 10 = 450.000 đồng", "45.000 × 15 = 675.000 đồng", "45.000 + 5 = 45.005 đồng"],
+        correct: 0,
+        highlight: "one",
+        signal: "Tính tiền nhóm 1",
+        coach: "Đúng rồi! 5 chữ số × 45.000 đồng = 225.000 đồng."
+      },
+      {
+        title: "Nhóm số nhà nào dưới đây là nhóm có 2 chữ số?",
+        answers: ["1, 3, 5, 7, 9", "10, 12, 14, 16, 18", "11, 13, 15, 17, 19", "13, 15, 17, 19, 21"],
+        correct: 2,
+        highlight: "two",
+        signal: "Nhóm 2 chữ số",
+        coach: "Rất tốt! 11, 13, 15, 17, 19 là 5 số nhà hai chữ số."
+      },
+      {
+        title: "Nhóm số nhà 2 chữ số dùng tất cả bao nhiêu chữ số?",
+        answers: ["1 × 5 = 5 chữ số", "2 × 5 = 10 chữ số", "5 + 2 = 7 chữ số", "5 × 10 = 50 chữ số"],
+        correct: 1,
+        highlight: "two",
+        signal: "Đếm chữ số",
+        coach: "Chuẩn xác! 5 nhà, mỗi nhà 2 chữ số nên có 10 chữ số."
+      },
+      {
+        title: "Tiền làm biển số cho nhóm nhà từ 11 đến 19 là bao nhiêu?",
+        answers: ["45.000 × 5 = 225.000 đồng", "45.000 × 10 = 450.000 đồng", "45.000 × 2 = 90.000 đồng", "45.000 × 20 = 900.000 đồng"],
+        correct: 1,
+        highlight: "two",
+        signal: "Tính tiền nhóm 2",
+        coach: "Hoàn hảo! 10 chữ số × 45.000 đồng = 450.000 đồng."
+      },
+      {
+        title: "Từ số nhà 1 đến số nhà 19 cần tổng cộng bao nhiêu tiền?",
+        answers: ["225.000 + 450.000 = 675.000 đồng", "225.000 + 450.000 = 625.000 đồng", "450.000 − 225.000 = 225.000 đồng", "675.000 × 2 = 1.350.000 đồng"],
+        correct: 0,
+        highlight: "all",
+        signal: "Chốt câu a)",
+        coach: "Đúng rồi! Câu a) có đáp án là 675.000 đồng."
+      },
+      {
+        title: "Sau khi làm 5 nhà đầu tiên, số tiền còn lại là bao nhiêu?",
+        answers: ["3.375.000 − 225.000 = 3.150.000 đồng", "3.375.000 − 450.000 = 2.925.000 đồng", "3.375.000 + 225.000 = 3.600.000 đồng", "225.000 : 45.000 = 5 đồng"],
+        correct: 0,
+        highlight: "one",
+        signal: "Mở câu b)",
+        coach: "Chính xác! Sau 5 nhà đầu tiên còn lại 3.150.000 đồng."
+      },
+      {
+        title: "Số tiền còn lại đổi được bao nhiêu chữ số?",
+        answers: ["3.150.000 : 45.000 = 70 chữ số", "3.150.000 : 45.000 = 7 chữ số", "3.150.000 : 2 = 1.575.000 chữ số", "45.000 × 70 = 3.150 chữ số"],
+        correct: 0,
+        highlight: "two",
+        signal: "Đổi ra chữ số",
+        coach: "Rất nhanh! Số tiền còn lại làm được 70 chữ số."
+      },
+      {
+        title: "Nếu có 70 chữ số, làm được bao nhiêu nhà có 2 chữ số?",
+        answers: ["70 : 2 = 35 nhà", "70 : 5 = 14 nhà", "70 × 2 = 140 nhà", "70 − 2 = 68 nhà"],
+        correct: 0,
+        highlight: "two",
+        signal: "Đổi ra số nhà",
+        coach: "Đúng rồi! 70 chữ số làm được 35 nhà hai chữ số."
+      },
+      {
+        title: "Vậy tổng cộng làm được biển số cho bao nhiêu nhà?",
+        answers: ["5 + 35 = 40 nhà", "5 + 70 = 75 nhà", "35 − 5 = 30 nhà", "35 × 5 = 175 nhà"],
+        correct: 0,
+        highlight: "all",
+        signal: "Chốt câu b)",
+        coach: "Xuất sắc! Với 3.375.000 đồng, làm được biển số cho 40 nhà."
+      }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let combo = 1;
+    let timeLeft = START_TIME;
+    let timer = null;
+    let active = false;
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    const gameEl = document.getElementById('game');
+    const scoreEl = document.getElementById('score');
+    const comboEl = document.getElementById('combo');
+    const timeEl = document.getElementById('time');
+    const clockPill = document.getElementById('clockPill');
+    const missionTag = document.getElementById('missionTag');
+    const signalEl = document.getElementById('signal');
+    const questionEl = document.getElementById('question');
+    const housesEl = document.getElementById('houses');
+    const answersEl = document.getElementById('answers');
+    const coachEl = document.getElementById('coach');
+    const promptText = document.getElementById('promptText');
+    const focusBox = document.getElementById('focusBox');
+    const progressEl = document.getElementById('progress');
+    const progressText = document.getElementById('progressText');
+    const introScreen = document.getElementById('introScreen');
+    const introStartBtn = document.getElementById('introStartBtn');
+    const soundToggle = document.getElementById('soundToggle');
+    const resultScreen = document.getElementById('resultScreen');
+    const finalScore = document.getElementById('finalScore');
+    const resultKicker = document.getElementById('resultKicker');
+    const resultTitle = document.getElementById('resultTitle');
+    const resultMessage = document.getElementById('resultMessage');
+
+    function ensureAudio() {
+      if (!soundEnabled) return null;
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return null;
+      if (!audioCtx) audioCtx = new AudioContext();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function tone(freq, delay = 0, duration = 0.13, type = 'sine', volume = 0.1) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const start = ctx.currentTime + delay;
+      const safeVolume = Math.min(0.55, volume * VOLUME_BOOST);
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(safeVolume, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + duration + 0.035);
+    }
+
+    function noiseTick(delay = 0) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const start = ctx.currentTime + delay;
+      const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.025), ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+      const src = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.setValueAtTime(1600, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.18, start + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.028);
+      src.buffer = buffer;
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(start);
+      src.stop(start + 0.035);
+    }
+
+    function playStartSound() {
+      [196, 262, 330, 523].forEach((freq, i) => tone(freq, i * 0.055, 0.18, 'triangle', 0.075));
+    }
+
+    function playCorrectSound() {
+      [523, 659, 784, 1046].forEach((freq, i) => tone(freq, i * 0.045, 0.145, 'sine', 0.09));
+    }
+
+    function playWrongSound() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const now = ctx.currentTime;
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(210, now);
+      osc.frequency.exponentialRampToValueAtTime(78, now + 0.32);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.18, now + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.38);
+    }
+
+    function playTickSound() {
+      noiseTick(0);
+      tone(1120, 0.006, 0.035, 'square', 0.035);
+    }
+
+    function playVictorySound() {
+      [392, 523, 659, 784, 1046, 1318].forEach((freq, i) => tone(freq, i * 0.07, 0.24, 'triangle', 0.09));
+      setTimeout(() => [1046, 1318, 1568].forEach((freq, i) => tone(freq, i * 0.06, 0.26, 'sine', 0.085)), 420);
+    }
+
+    function money(value) {
+      return value.toLocaleString('vi-VN') + ' đồng';
+    }
+
+    function centerOf(el) {
+      const rect = el.getBoundingClientRect();
+      return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    }
+
+    function scoreExplosion(text, anchor, bad = false) {
+      const point = centerOf(anchor || gameEl);
+      const pop = document.createElement('div');
+      pop.className = 'score-pop' + (bad ? ' bad' : '');
+      pop.textContent = text;
+      pop.style.left = point.x + 'px';
+      pop.style.top = point.y + 'px';
+      document.body.appendChild(pop);
+      setTimeout(() => pop.remove(), 1000);
+      burst(point.x, point.y, bad ? 'bad' : 'good', bad ? 16 : 24);
+    }
+
+    function burst(x, y, mode = 'good', amount = 20) {
+      const colors = mode === 'bad'
+        ? ['#ff6684', '#ff934d', '#ffd3dc']
+        : ['#39e7ff', '#5b8cff', '#9b5cff', '#ff934d', '#47f0aa'];
+      for (let i = 0; i < amount; i++) {
+        const piece = document.createElement('div');
+        const angle = (Math.PI * 2 * i / amount) + Math.random() * 0.35;
+        const distance = 52 + Math.random() * 84;
+        piece.className = 'burst-piece';
+        piece.style.setProperty('--x', x + 'px');
+        piece.style.setProperty('--y', y + 'px');
+        piece.style.setProperty('--dx', Math.cos(angle) * distance + 'px');
+        piece.style.setProperty('--dy', Math.sin(angle) * distance + 'px');
+        piece.style.setProperty('--r', (180 + Math.random() * 540) + 'deg');
+        piece.style.setProperty('--s', (5 + Math.random() * 7) + 'px');
+        piece.style.setProperty('--c', colors[Math.floor(Math.random() * colors.length)]);
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 940);
+      }
+    }
+
+    function comboGlow() {
+      gameEl.classList.remove('combo-glow');
+      void gameEl.offsetWidth;
+      gameEl.classList.add('combo-glow');
+      setTimeout(() => gameEl.classList.remove('combo-glow'), 520);
+    }
+
+    function comboRibbon(text) {
+      const ribbon = document.createElement('div');
+      ribbon.className = 'combo-ribbon';
+      ribbon.textContent = text;
+      document.body.appendChild(ribbon);
+      setTimeout(() => ribbon.remove(), 1000);
+    }
+
+    function victoryConfetti() {
+      const rect = gameEl.getBoundingClientRect();
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => {
+          const x = rect.left + rect.width * (0.12 + Math.random() * 0.76);
+          const y = rect.top + rect.height * (0.13 + Math.random() * 0.30);
+          burst(x, y, 'good', 26);
+        }, i * 170);
+      }
+    }
+
+    function shouldHighlight(number, mode) {
+      if (mode === 'all') return true;
+      if (mode === 'one') return number < 10;
+      if (mode === 'two') return number >= 11;
+      return false;
+    }
+
+    function renderHouses(highlightMode = '') {
+      housesEl.innerHTML = '';
+      houses.forEach((number) => {
+        const btn = document.createElement('button');
+        btn.className = 'house';
+        if (shouldHighlight(number, highlightMode)) btn.classList.add('selected');
+        btn.innerHTML = `<span>${number}</span>`;
+        btn.title = `Nhà số ${number}`;
+        btn.addEventListener('click', () => {
+          coachEl.innerHTML = `Nhà số <span class="accent">${number}</span> có <span class="accent">${String(number).length}</span> chữ số, chi phí làm biển là <span class="accent-orange">${money(String(number).length * COST)}</span>.`;
+        });
+        housesEl.appendChild(btn);
+      });
+    }
+
+    function updateHud() {
+      scoreEl.textContent = score;
+      comboEl.textContent = 'x' + combo;
+      timeEl.textContent = timeLeft;
+      const percent = Math.round((current / questions.length) * 100);
+      progressEl.style.width = percent + '%';
+      progressText.textContent = percent + '%';
+    }
+
+    function showQuestion() {
+      if (current >= questions.length) {
+        finish(true);
+        return;
+      }
+
+      const q = questions[current];
+      missionTag.textContent = `Câu hỏi ${current + 1} / ${questions.length}`;
+      signalEl.textContent = q.signal;
+      questionEl.textContent = q.title;
+      promptText.textContent = 'Chọn một đáp án đúng. Trả lời càng nhanh, điểm thưởng càng cao.';
+      focusBox.textContent = `Mục tiêu: ${current + 1}/${questions.length}`;
+      coachEl.textContent = 'Đọc kỹ câu hỏi ở bên phải, quan sát dãy nhà và chọn đáp án thật nhanh.';
+
+      answersEl.innerHTML = '';
+      q.answers.forEach((answer, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'answer';
+        btn.textContent = answer;
+        btn.addEventListener('click', () => chooseAnswer(btn, index));
+        answersEl.appendChild(btn);
+      });
+
+      renderHouses(q.highlight);
+      updateHud();
+    }
+
+    function chooseAnswer(button, index) {
+      if (!active) return;
+      const q = questions[current];
+      const buttons = [...document.querySelectorAll('.answer')];
+      buttons.forEach(btn => btn.disabled = true);
+
+      if (index === q.correct) {
+        button.classList.add('correct');
+        playCorrectSound();
+        const speedBonus = timeLeft > 72 ? 25 : timeLeft > 40 ? 15 : 8;
+        const earned = 100 * combo + speedBonus;
+        score += earned;
+        scoreExplosion('+' + earned, button);
+        combo = Math.min(combo + 1, 5);
+        comboGlow();
+        if (combo >= 3) comboRibbon('COMBO x' + combo + ' • TĂNG TỐC!');
+        coachEl.textContent = q.coach;
+        current += 1;
+        updateHud();
+        setTimeout(showQuestion, 850);
+      } else {
+        button.classList.add('wrong');
+        buttons[q.correct].classList.add('correct');
+        playWrongSound();
+        scoreExplosion('-6s', button, true);
+        combo = 1;
+        timeLeft = Math.max(0, timeLeft - 6);
+        coachEl.textContent = 'Chưa đúng rồi. Hãy nhìn đáp án màu xanh và ghi nhớ cách làm nhé!';
+        updateHud();
+        if (timeLeft <= 0) {
+          setTimeout(() => finish(false), 550);
+          return;
+        }
+        setTimeout(() => {
+          current += 1;
+          showQuestion();
+        }, 1500);
+      }
+    }
+
+    function tick() {
+      if (!active) return;
+      playTickSound();
+      clockPill.classList.remove('tick-beat');
+      void clockPill.offsetWidth;
+      clockPill.classList.add('tick-beat');
+      timeLeft -= 1;
+      updateHud();
+      if (timeLeft <= 0) finish(false);
+    }
+
+    function startGame() {
+      active = true;
+      current = 0;
+      score = 0;
+      combo = 1;
+      timeLeft = START_TIME;
+      introScreen.classList.remove('show');
+      resultScreen.className = 'result-screen';
+      playStartSound();
+      showQuestion();
+      clearInterval(timer);
+      timer = setInterval(tick, 1000);
+    }
+
+    function resetGame(showIntro = true) {
+      active = false;
+      clearInterval(timer);
+      current = 0;
+      score = 0;
+      combo = 1;
+      timeLeft = START_TIME;
+      resultScreen.className = 'result-screen';
+      if (showIntro) introScreen.classList.add('show');
+      missionTag.textContent = `Câu hỏi 0 / ${questions.length}`;
+      signalEl.textContent = 'Sẵn sàng';
+      questionEl.textContent = 'Nhấn “Bắt đầu” ở màn mở đầu để nhận câu hỏi đầu tiên.';
+      promptText.textContent = 'Mỗi màn chỉ có một câu hỏi. Chọn đáp án đúng thật nhanh để tăng combo và ghi điểm.';
+      focusBox.textContent = 'Mục tiêu: 12/12';
+      coachEl.textContent = 'Nhấn Bắt đầu để vào câu hỏi đầu tiên. Bạn cũng có thể chạm vào từng ngôi nhà để xem nhanh số chữ số và chi phí.';
+      answersEl.innerHTML = '';
+      renderHouses('');
+      updateHud();
+    }
+
+    function finish(won) {
+      active = false;
+      clearInterval(timer);
+      updateHud();
+      finalScore.textContent = score;
+      resultKicker.textContent = won ? 'Mission Clear' : 'Mission Timeout';
+      resultTitle.textContent = won ? 'MISSION CLEAR!' : 'HẾT GIỜ!';
+      resultMessage.textContent = won
+        ? 'Bùng nổ! Bạn đã chinh phục đủ 12 câu hỏi: câu a) có đáp án 675.000 đồng và câu b) có đáp án 40 nhà.'
+        : 'Bạn rất gần đích rồi. Hãy đọc lại đề bên trái, bình tĩnh trả lời từng câu hỏi và thử lại nhé.';
+      resultScreen.className = 'result-screen show ' + (won ? 'won' : 'lost');
+      if (won) {
+        playVictorySound();
+        victoryConfetti();
+      } else {
+        playWrongSound();
+        const point = centerOf(gameEl);
+        burst(point.x, point.y, 'bad', 28);
+      }
+    }
+
+    introStartBtn.addEventListener('click', startGame);
+    document.getElementById('playAgainBtn').addEventListener('click', startGame);
+    soundToggle.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundToggle.textContent = soundEnabled ? 'Âm thanh: BẬT' : 'Âm thanh: TẮT';
+      if (soundEnabled) playStartSound();
+    });
+
+    resetGame(true);
+  </script>
+</body>
+</html>
